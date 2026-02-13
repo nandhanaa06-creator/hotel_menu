@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% block title %}Order Success!{% endblock %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+    .success-section {
+        min-height: 100vh;
+        padding-top: 100px;
+        background: radial-gradient(circle at center, #2a2a2a 0%, #1a1a1a 100%);
+        text-align: center;
+        color: white;
+    }
+
+    /* SCRATCH CARD CONTAINER */
+    .scratch-area {
+        position: relative;
+        width: 300px;
+        height: 150px;
+        margin: 30px auto;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        user-select: none;
+    }
+
+    /* THE PRIZE (Hidden Underneath) */
+    .prize-card {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #ffc107 0%, #ffca2c 100%);
+        color: #333;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        top: 0; left: 0;
+        z-index: 1;
+    }
+
+    /* THE COVER (The Silver Scratch Layer) */
+    canvas {
+        position: absolute;
+        top: 0; left: 0;
+        z-index: 2;
+        cursor: url('https://cdn-icons-png.flaticon.com/32/565/565948.png'), auto; /* Coin Cursor */
+        touch-action: none; /* Fix for mobile scrolling */
+    }
+
+    .shimmer {
+        animation: shimmer 2s infinite linear;
+        background: linear-gradient(to right, #333 4%, #444 25%, #333 36%);
+        background-size: 1000px 100%;
+    }
+</style>
+
+<section class="success-section">
+    <div class="container fade-in">
+        
+        <div class="mb-4">
+            <div style="width: 80px; height: 80px; background: #28a745; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; box-shadow: 0 0 20px rgba(40, 167, 69, 0.5);">
+                <i class="fas fa-check fa-3x text-white"></i>
+            </div>
+        </div>
+
+        <h1 class="fw-bold mb-2">Order Placed Successfully!</h1>
+        <p class="text-muted mb-5">Order ID: #{{ order.id }} • Table: {{ order.table_number }}</p>
+
+        <div class="card bg-dark border-secondary p-4 d-inline-block" style="max-width: 400px;">
+            <h5 class="text-warning fw-bold"><i class="fas fa-gem me-2"></i> SURPRISE REWARD!</h5>
+            <p class="small text-muted">Scratch the card below to reveal your gift.</p>
+            
+            <div class="scratch-area">
+                <div class="prize-card">
+                    <h6 class="fw-bold mb-1">YOU WON:</h6>
+                    <h3 class="fw-extra-bold" id="prize-text">FREE COKE</h3>
+                    <small class="bg-dark text-white px-2 rounded">Code: <span id="prize-code">COKE20</span></small>
+                </div>
+                
+                <canvas id="scratchCanvas" width="300" height="150"></canvas>
+            </div>
+        </div>
+
+        <div class="mt-5">
+            <a href="{% url 'track_order' order.id %}" class="btn btn-outline-warning btn-lg px-4 me-3">
+                <i class="fas fa-clock me-2"></i> Track Order
+            </a>
+            <a href="{% url 'menu' %}" class="btn btn-primary btn-lg px-4">
+                <i class="fas fa-utensils me-2"></i> Order More
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<script>
+    // 1. SETUP RANDOM PRIZE
+    const prizes = [
+        { text: "FREE COKE", code: "COKE20" },
+        { text: "10% OFF", code: "CRAVE10" },
+        { text: "FREE DESSERT", code: "SWEET50" },
+        { text: "₹50 CASHBACK", code: "LUCKY50" }
+    ];
+    // Pick random prize
+    const randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
+    document.getElementById('prize-text').innerText = randomPrize.text;
+    document.getElementById('prize-code').innerText = randomPrize.code;
+
+    // 2. SETUP CANVAS (The Scratch Layer)
+    const canvas = document.getElementById('scratchCanvas');
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+    let revealed = false;
+
+    // Fill with Silver Color & Text
+    ctx.fillStyle = "#C0C0C0"; // Silver
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Add "Scratch Here" Text
+    ctx.fillStyle = "#666";
+    ctx.font = "20px Arial";
+    ctx.fillText("Scratch Here!", 90, 80);
+
+    // 3. SCRATCH LOGIC
+    function scratch(x, y) {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 20, 0, Math.PI * 2); // Brush Size: 20px
+        ctx.fill();
+        checkWin();
+    }
+
+    // Mouse Events
+    canvas.addEventListener('mousedown', (e) => isDrawing = true);
+    canvas.addEventListener('mouseup', (e) => isDrawing = false);
+    canvas.addEventListener('mousemove', (e) => {
+        if (!isDrawing) return;
+        const rect = canvas.getBoundingClientRect();
+        scratch(e.clientX - rect.left, e.clientY - rect.top);
+    });
+
+    // Touch Events (Mobile)
+    canvas.addEventListener('touchstart', (e) => isDrawing = true);
+    canvas.addEventListener('touchend', (e) => isDrawing = false);
+    canvas.addEventListener('touchmove', (e) => {
+        if (!isDrawing) return;
+        e.preventDefault(); // Stop scrolling while scratching
+        const rect = canvas.getBoundingClientRect();
+        const touch = e.touches[0];
+        scratch(touch.clientX - rect.left, touch.clientY - rect.top);
+    });
+
+    // 4. CHECK IF WON (If > 50% scratched)
+    function checkWin() {
+        if (revealed) return;
+
+        // Get pixel data
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        let transparentPixels = 0;
+        
+        for (let i = 3; i < imageData.data.length; i += 4) {
+            if (imageData.data[i] === 0) transparentPixels++;
+        }
+
+        const percentage = (transparentPixels / (canvas.width * canvas.height)) * 100;
+
+        if (percentage > 40) { // If 40% is scratched
+            revealed = true;
+            canvas.style.display = 'none'; // Remove silver layer completely
+            celebrate(); // 🎉
+        }
+    }
+
+    // 5. CONFETTI CELEBRATION
+    function celebrate() {
+        confetti({
+            particleCount: 150,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#ffc107', '#28a745', '#ffffff']
+        });
+    }
+</script>
+{% endblock %}

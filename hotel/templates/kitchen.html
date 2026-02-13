@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Kitchen Display System (KDS){% endblock %}
+
+{% block content %}
+<meta http-equiv="refresh" content="30">
+
+<style>
+    /* Full Screen Dark Mode for Kitchen */
+    body { background-color: #1a1a1a; color: white; }
+    .navbar { display: none !important; } /* Hide Navbar for Full Screen effect */
+    
+    .kds-container { padding: 20px; }
+    
+    .kds-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        border-bottom: 1px solid #333;
+        padding-bottom: 20px;
+    }
+
+    /* TICKET STYLES */
+    .ticket-card {
+        background: #2d2d2d;
+        border-top: 5px solid #28a745; /* Default Green */
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        transition: transform 0.2s;
+    }
+    
+    .ticket-header {
+        background: rgba(255,255,255,0.05);
+        padding: 15px;
+        display: flex;
+        justify-content: space-between;
+        font-weight: bold;
+    }
+    
+    .ticket-body { padding: 15px; min-height: 150px; }
+    
+    .ticket-item {
+        border-bottom: 1px dashed #444;
+        padding: 8px 0;
+        font-size: 1.1rem;
+    }
+    
+    .ticket-footer {
+        padding: 15px;
+        background: rgba(0,0,0,0.2);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    /* TIMER COLORS */
+    .timer-badge {
+        font-family: monospace;
+        font-size: 1.2rem;
+        padding: 5px 10px;
+        border-radius: 5px;
+        background: #333;
+    }
+
+    /* Button */
+    .btn-ready {
+        width: 100%;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+</style>
+
+<div class="kds-container">
+    <div class="kds-header">
+        <div>
+            <h1 class="fw-bold"><i class="fas fa-fire text-warning me-2"></i> KITCHEN DISPLAY</h1>
+            <p class="text-muted mb-0">Live Orders: {{ pending_orders.count }}</p>
+        </div>
+        <div>
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-light">
+                <i class="fas fa-arrow-left me-2"></i> Back to Admin
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for order in pending_orders %}
+        <div class="col-lg-3 col-md-4 col-sm-6">
+            <div class="ticket-card" id="ticket-{{ order.id }}">
+                <div class="ticket-header">
+                    <span>#{{ order.id }}</span>
+                    <span>Table {{ order.table_number }}</span>
+                </div>
+                
+                <div class="ticket-body">
+                    {% for item in order.items.all %}
+                    <div class="ticket-item">
+                        1x {{ item.name }}
+                    </div>
+                    {% endfor %}
+                    
+                    {% if order.note %}
+                    <div class="mt-2 text-warning small">
+                        <i class="fas fa-comment"></i> "{{ order.note }}"
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="ticket-footer">
+                    <span class="timer-badge" id="timer-{{ order.id }}" 
+                          data-time="{{ order.created_at|date:'c' }}">
+                        00:00
+                    </span>
+                </div>
+                
+                <a href="{% url 'complete_order' order.id %}" class="btn btn-success btn-ready rounded-0 rounded-bottom">
+                    MARK READY
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <h2 class="text-muted opacity-25">KITCHEN IS CLEAR</h2>
+            <i class="fas fa-mug-hot fa-4x text-muted opacity-25 mt-3"></i>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    function updateTimers() {
+        const now = new Date();
+        
+        document.querySelectorAll('.timer-badge').forEach(badge => {
+            const orderTime = new Date(badge.getAttribute('data-time'));
+            const diffMs = now - orderTime;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffSecs = Math.floor((diffMs % 60000) / 1000);
+            
+            // Update Text
+            badge.innerText = `${diffMins}:${diffSecs < 10 ? '0' : ''}${diffSecs}`;
+            
+            // Update Colors (Visual Urgency)
+            const card = document.getElementById('ticket-' + badge.id.split('-')[1]);
+            
+            if (diffMins >= 20) {
+                // RED ALERT (Over 20 mins)
+                card.style.borderTopColor = '#dc3545';
+                badge.style.color = '#dc3545';
+                badge.classList.add('fa-beat'); // Blinking effect
+            } else if (diffMins >= 10) {
+                // YELLOW WARNING (Over 10 mins)
+                card.style.borderTopColor = '#ffc107';
+                badge.style.color = '#ffc107';
+            }
+        });
+    }
+
+    // Run immediately and then every second
+    updateTimers();
+    setInterval(updateTimers, 1000);
+</script>
+{% endblock %}

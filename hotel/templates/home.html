@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}Welcome to Crave - Digital Kiosk{% endblock %}
+
+{% block content %}
+<style>
+    /* --- HERO SECTION --- */
+    .hero-section {
+        background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)),
+            url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1920');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        text-align: center;
+        color: white;
+        margin-top: -85px;
+        padding-top: 120px;
+        padding-bottom: 50px;
+    }
+
+    .hero-title {
+        font-family: 'Dancing Script', cursive;
+        font-size: 5rem;
+        text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.9);
+        margin-bottom: 10px;
+        font-weight: 700;
+        color: white;
+    }
+
+    .hero-subtitle {
+        color: var(--primary-orange);
+        font-family: 'Dancing Script', cursive;
+        font-size: 2.5rem;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+        margin-bottom: 20px;
+    }
+
+    .hero-desc {
+        max-width: 700px;
+        margin: 0 auto 30px auto;
+        font-size: 1.2rem;
+        color: #e0e0e0;
+        line-height: 1.6;
+        font-weight: 300;
+    }
+
+    /* --- FEATURE SECTION STYLES --- */
+    .feature-section {
+        padding: 80px 0;
+        background-color: var(--dark-bg);
+    }
+    .section-title {
+        font-family: 'Dancing Script', cursive;
+        color: var(--primary-orange);
+        font-size: 3rem;
+    }
+    .feature-card {
+        background-color: var(--card-bg);
+        border: 1px solid #333;
+        border-radius: 10px;
+        padding: 40px 30px;
+        text-align: center;
+        height: 100%;
+        transition: 0.3s;
+    }
+    .feature-card:hover {
+        transform: translateY(-10px);
+        border-color: var(--primary-orange);
+    }
+    .feature-icon {
+        font-size: 3rem;
+        margin-bottom: 20px;
+    }
+</style>
+
+<section class="hero-section fade-in">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <h1 class="hero-title">Welcome to Crave</h1>
+                <h2 class="hero-subtitle">Premium Dining Experience</h2>
+                
+                <p class="hero-desc">
+                    Indulge in the finest culinary delights crafted by our expert chefs.
+                    Select your preference, explore our menu, and order in seconds.
+                </p>
+
+                <a href="{% url 'diet_selection' %}" class="btn btn-custom btn-lg px-5 shadow-lg" style="font-size: 1.2rem; padding: 15px 40px;">
+                    <i class="fas fa-utensils me-2"></i> Order Now
+                </a>
+                
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="feature-section">
+    <div class="container">
+        <div class="text-center mb-5 fade-in">
+            <h3 class="section-title">Discover</h3>
+            <h2 class="text-white text-uppercase fw-bold">Our Specialties</h2>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4 fade-in">
+                <div class="feature-card">
+                    <i class="fas fa-leaf feature-icon text-success"></i>
+                    <h3 class="text-white">Vegetarian</h3>
+                    <p class="text-muted">Fresh, organic, and delicious plant-based cuisines prepared with authentic spices.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4 fade-in">
+                <div class="feature-card">
+                    <i class="fas fa-drumstick-bite feature-icon text-danger"></i>
+                    <h3 class="text-white">Non-Vegetarian</h3>
+                    <p class="text-muted">Exquisite meat dishes from North & South Indian cuisines, grilled to perfection.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4 fade-in">
+                <div class="feature-card">
+                    <i class="fas fa-cocktail feature-icon" style="color: var(--primary-orange);"></i>
+                    <h3 class="text-white">Beverages</h3>
+                    <p class="text-muted">Refreshing drinks, desserts, and chef's specials to complete your dining experience.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Crave.{% endblock %}
+
+{% block content %}
+<style>
+    /* 1. THE LAYOUT FIX: Center the card and push it down */
+    .main-wrapper {
+        min-height: 100vh; /* Take up full screen height */
+        display: flex;
+        align-items: center; /* Center vertically */
+        justify-content: center; /* Center horizontally */
+        padding-top: 80px; /* Push down below the Navbar */
+        background: var(--dark-bg); /* Ensure background matches */
+    }
+
+    .form-card {
+        background-color: #1f1f1f;
+        border: 1px solid #333;
+        color: white;
+        width: 100%;
+        max-width: 400px; /* Keep it slim */
+    }
+    
+    .form-header {
+        font-family: 'Dancing Script', cursive;
+        color: var(--primary-orange);
+        font-size: 2.5rem;
+        margin-bottom: 20px;
+    }
+
+    /* 2. THE TEXT FIX: Make inputs visible */
+    .form-control {
+        background-color: #121212 !important; /* Black background */
+        border: 1px solid #444 !important;
+        color: #ffffff !important; /* WHITE TEXT */
+        padding: 12px;
+    }
+    
+    /* Change the color of the "placeholder" text (e.g. "Enter username") */
+    .form-control::placeholder {
+        color: #888 !important; 
+    }
+
+    .form-control:focus {
+        background-color: #000 !important;
+        color: white !important;
+        border-color: var(--primary-orange) !important;
+        box-shadow: 0 0 8px rgba(231, 91, 30, 0.4);
+    }
+
+    /* Label text color */
+    label {
+        color: #ccc;
+        margin-bottom: 5px;
+    }
+</style>
+
+<div class="main-wrapper">
+    <div class="card form-card shadow-lg p-4">
+        <div class="card-body">
+            <div class="text-center mb-4">
+                <h2 class="form-header">Welcome Back</h2>
+                <p class="text-muted small">Please sign in to order</p>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="id_username">Username</label>
+                    <input type="text" name="username" class="form-control" id="id_username" placeholder="Enter your username" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_password">Password</label>
+                    <input type="password" name="password" class="form-control" id="id_password" placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="btn btn-custom w-100 mt-3">SIGN IN</button>
+            </form>
+        </div>
+        
+       
+    </div>
+</div>
+{% endblock %}

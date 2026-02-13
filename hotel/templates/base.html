@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Crave - Digital Kiosk{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- THEME VARIABLES --- */
+        :root {
+            --primary-orange: #e75b1e;
+            --dark-bg: #121212;
+            --card-bg: #1f1f1f;
+            --text-light: #ffffff;
+            --text-muted: #b3b3b3;
+            --border-color: #333;
+        }
+
+        /* --- GLOBAL STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            background-image: 
+                repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,.02) 10px, rgba(255,255,255,.02) 20px);
+            color: var(--text-light);
+            font-family: 'Lato', sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .fade-in-delay-1 {
+            animation: fadeIn 0.6s ease-out 0.2s both;
+        }
+
+        .fade-in-delay-2 {
+            animation: fadeIn 0.6s ease-out 0.4s both;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            background: rgba(0, 0, 0, 0.95) !important;
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .navbar-brand {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            color: #fff !important;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .navbar-brand span {
+            color: var(--primary-orange);
+        }
+
+        .nav-link {
+            color: white !important;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            margin-left: 20px;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-orange) !important;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-orange);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .cart-btn {
+            border: 2px solid var(--primary-orange) !important;
+            border-radius: 8px !important;
+            padding: 8px 20px !important;
+            color: var(--primary-orange) !important;
+            transition: all 0.3s ease;
+        }
+
+        .cart-btn:hover {
+            background-color: var(--primary-orange) !important;
+            color: white !important;
+            transform: translateY(-2px);
+        }
+
+        /* --- BUTTONS --- */
+        .btn-custom {
+            background-color: var(--primary-orange);
+            color: white;
+            padding: 12px 35px;
+            text-transform: uppercase;
+            font-weight: bold;
+            border-radius: 5px;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(231, 91, 30, 0.3);
+        }
+
+        .btn-custom:hover {
+            background-color: #c04510;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(231, 91, 30, 0.5);
+        }
+
+        /* --- CARDS --- */
+        .card-hover {
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(231, 91, 30, 0.3);
+            border-color: var(--primary-orange);
+        }
+
+        /* --- MAIN CONTENT --- */
+        main {
+            flex: 1;
+        }
+
+        /* --- FOOTER --- */
+        .footer {
+            background-color: #000;
+            color: var(--text-muted);
+            padding: 30px 0;
+            margin-top: auto;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .footer p {
+            margin: 0;
+        }
+
+        /* --- ALERTS --- */
+        .alert {
+            border-radius: 8px;
+            border: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* --- UTILITY CLASSES --- */
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        ::placeholder {
+            color: #888 !important;
+            opacity: 1;
+        }
+
+        /* --- SCROLLBAR --- */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-orange);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c04510;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'home' %}">
+            Crave<span>.</span>
+        </a>
+        
+        <button class="navbar-toggler bg-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">About</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'menu' %}">Menu</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'contact' %}">Contact</a></li>
+
+                {% if request.session.last_order_id %}
+                <li class="nav-item">
+                    <a class="nav-link btn btn-sm btn-outline-warning text-warning ms-2 px-3" 
+                       href="{% url 'track_order' request.session.last_order_id %}">
+                       <i class="fas fa-clock me-1"></i> Track Order
+                    </a>
+                </li>
+                {% endif %}
+
+                <li class="nav-item">
+                    <a class="nav-link cart-btn ms-3" href="{% url 'cart_view' %}">
+                        <i class="fas fa-shopping-cart me-1"></i> Cart
+                    </a>
+                </li>
+                
+                {% if user.is_superuser %}
+                    <li class="nav-item ms-3 border-start ps-3 d-none d-lg-block"></li>
+                    
+                    <li class="nav-item">
+                        <a class="nav-link text-warning fw-bold" href="{% url 'admin_dashboard' %}">
+                            <i class="fas fa-user-shield me-1"></i> Manager
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link text-danger" href="{% url 'logout' %}" title="Logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+    <main>
+        {% if messages %}
+            <div class="container mt-5 pt-5">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} shadow-sm">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="footer text-center">
+        <div class="container">
+            <p>&copy; 2026 Crave Restaurant. Exquisite Dining Experience.</p>
+            <p class="mt-2"><small>Digital Kiosk System | Powered by Django</small></p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}About Us - Crave.{% endblock %}
+
+{% block content %}
+<style>
+    /* FIX: Make "text-muted" light grey so it is visible on black */
+    .text-muted {
+        color: #b0b0b0 !important;
+    }
+    
+    /* Optional: Style the image placeholder box */
+    .placeholder-box {
+        background: #1f1f1f;
+        border: 2px dashed #444; /* Dashed line looks like a "place image here" zone */
+        transition: border-color 0.3s;
+    }
+    .placeholder-box:hover {
+        border-color: var(--primary-orange);
+    }
+</style>
+
+<div class="container mt-5 pt-5">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <h2 style="font-family: 'Dancing Script'; color: var(--primary-orange); font-size: 3rem;">Our Story</h2>
+            
+            <h1 class="fw-bold mb-4 text-white">Cooking Since 1995</h1>
+            
+            <p class="text-muted lead">
+                At Crave, we believe food is more than just sustenance—it's an experience. 
+                Founded over two decades ago, we started as a small family kitchen and grew into 
+                the city's most loved dining destination.
+            </p>
+            <p class="text-muted">
+                Our chefs use only the freshest, locally sourced ingredients to craft dishes that 
+                speak to the soul. Whether it's our signature Butter Chicken or our vegan delights, 
+                every plate tells a story of passion and tradition.
+            </p>
+            
+            <a href="{% url 'menu' %}" class="btn btn-custom mt-3">View Our Menu</a>
+        </div>
+        
+        <div class="col-md-6 text-center mt-4 mt-md-0">
+            <div class="placeholder-box" style="height: 400px; width: 100%; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <i class="fas fa-utensils fa-3x text-muted mb-3"></i>
+                <span class="text-muted">Chef/Restaurant Image Goes Here</span>
+            </div>
+            
+            </div>
+    </div>
+</div>
+{% endblock %}

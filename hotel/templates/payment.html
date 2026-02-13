@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% block title %}Secure Payment - Crave{% endblock %}
+
+{% block content %}
+<style>
+    .payment-section {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 100px 20px;
+    }
+
+    .payment-card {
+        background: white;
+        color: #333;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 500px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    .payment-header {
+        background: #f8f9fa;
+        padding: 20px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .amount-display {
+        text-align: center;
+        padding: 30px;
+        background: #fff;
+    }
+
+    .amount-label { font-size: 0.9rem; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+    .amount-value { font-size: 2.5rem; font-weight: 700; color: #333; }
+
+    /* TABS */
+    .payment-tabs {
+        display: flex;
+        background: #f1f1f1;
+        padding: 5px;
+        margin: 0 20px;
+        border-radius: 10px;
+    }
+    
+    .tab-btn {
+        flex: 1;
+        border: none;
+        padding: 10px;
+        background: transparent;
+        border-radius: 8px;
+        font-weight: 600;
+        color: #666;
+        transition: 0.3s;
+    }
+    
+    .tab-btn.active {
+        background: white;
+        color: var(--primary-orange);
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    /* METHODS */
+    .payment-body { padding: 30px; min-height: 250px; }
+    .method-content { display: none; text-align: center; animation: fadeIn 0.3s; }
+    .method-content.active { display: block; }
+
+    /* QR Style */
+    .qr-box {
+        border: 2px dashed #ddd;
+        padding: 20px;
+        border-radius: 10px;
+        display: inline-block;
+        margin-bottom: 15px;
+    }
+    
+    /* Card Style */
+    .card-input {
+        background: #f8f9fa;
+        border: 1px solid #ddd;
+        padding: 15px;
+        width: 100%;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        font-family: monospace;
+    }
+
+    /* Pay Button */
+    .pay-btn {
+        width: 100%;
+        padding: 15px;
+        background: #28a745; /* Green for payment */
+        color: white;
+        border: none;
+        font-weight: bold;
+        font-size: 1.1rem;
+        border-radius: 0 0 20px 20px; /* Rounded bottom */
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    .pay-btn:hover { background: #218838; }
+
+    /* Loader */
+    .processing-overlay {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(255,255,255,0.95);
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<section class="payment-section">
+    <div class="payment-card position-relative">
+        
+        <div class="payment-header">
+            <span class="fw-bold"><i class="fas fa-lock me-2 text-success"></i> Secure Payment</span>
+            <small class="text-muted">Order #{{ order.id }}</small>
+        </div>
+
+        <div class="amount-display">
+            <div class="amount-label">Total Payable</div>
+            <div class="amount-value">₹{{ order.total_price }}</div>
+        </div>
+
+        <div class="payment-tabs">
+            <button class="tab-btn active" onclick="switchTab('upi')"><i class="fas fa-qrcode me-2"></i> UPI / QR</button>
+            <button class="tab-btn" onclick="switchTab('card')"><i class="fas fa-credit-card me-2"></i> Card</button>
+        </div>
+
+        <div class="payment-body">
+            
+            <div id="upi" class="method-content active">
+                <div class="qr-box">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=crave@bank&pn=CraveRestaurant&am={{ order.total_price }}" alt="QR Code">
+                </div>
+                <p class="text-muted small">Scan with GPay, PhonePe, or Paytm</p>
+                <div class="badge bg-warning text-dark p-2">Test Mode: Just Click 'Pay Now'</div>
+            </div>
+
+            <div id="card" class="method-content">
+                <input type="text" class="card-input" placeholder="0000 0000 0000 0000" disabled>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <input type="text" class="card-input" placeholder="MM/YY" disabled>
+                    </div>
+                    <div class="col-6">
+                        <input type="text" class="card-input" placeholder="CVV" disabled>
+                    </div>
+                </div>
+                <p class="text-muted small mt-2">Card details are auto-filled for testing.</p>
+            </div>
+
+        </div>
+
+        <button class="pay-btn" onclick="processPayment()">
+            Pay ₹{{ order.total_price }}
+        </button>
+
+        <div class="processing-overlay" id="loader">
+            <div class="spinner-border text-success mb-3" role="status" style="width: 3rem; height: 3rem;"></div>
+            <h5>Processing Payment...</h5>
+            <p class="text-muted">Do not close this window</p>
+        </div>
+
+    </div>
+</section>
+
+<script>
+    function switchTab(method) {
+        // Switch Tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.closest('button').classList.add('active');
+
+        // Switch Content
+        document.querySelectorAll('.method-content').forEach(content => content.classList.remove('active'));
+        document.getElementById(method).classList.add('active');
+    }
+
+    function processPayment() {
+        // 1. Show Loader
+        const loader = document.getElementById('loader');
+        loader.style.display = 'flex';
+
+        // 2. Wait 2 seconds (Simulating bank response)
+        setTimeout(() => {
+            // 3. Redirect to Success Page
+            window.location.href = "{% url 'payment_success' order.id %}";
+        }, 2000);
+    }
+</script>
+{% endblock %}

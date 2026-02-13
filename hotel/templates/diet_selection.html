@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Select Preference - Crave.{% endblock %}
+
+{% block content %}
+<style>
+    .diet-card {
+        height: 250px;
+        border-radius: 15px;
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        transition: transform 0.3s;
+        border: 2px solid #333;
+    }
+    .diet-card:hover {
+        transform: scale(1.03);
+        border-color: var(--primary-orange);
+    }
+    .diet-overlay {
+        background: rgba(0,0,0,0.6);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.3s;
+    }
+    .diet-card:hover .diet-overlay {
+        background: rgba(0,0,0,0.4); /* Lighter on hover */
+    }
+    .diet-title {
+        font-family: 'Dancing Script';
+        font-size: 3rem;
+        color: white;
+        text-shadow: 2px 2px 4px black;
+    }
+</style>
+
+<div class="container mt-5 pt-5 text-center">
+    <h1 class="text-white mb-5 fw-bold" style="font-family: 'Dancing Script'; font-size: 3.5rem;">What are you craving?</h1>
+
+    <div class="row justify-content-center">
+        <div class="col-md-5 mb-4">
+            <a href="{% url 'menu' %}?filter=Veg" style="text-decoration: none;">
+                <div class="diet-card" style="background-image: url('https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600');">
+                    <div class="diet-overlay">
+                        <i class="fas fa-leaf fa-3x text-success mb-3"></i>
+                        <h2 class="diet-title">Vegetarian</h2>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-5 mb-4">
+            <a href="{% url 'menu' %}?filter=Non-Veg" style="text-decoration: none;">
+                <div class="diet-card" style="background-image: url('https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=600');">
+                    <div class="diet-overlay">
+                        <i class="fas fa-drumstick-bite fa-3x text-danger mb-3"></i>
+                        <h2 class="diet-title">Non-Vegetarian</h2>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <a href="{% url 'menu' %}" class="btn btn-outline-light">Show Full Menu</a>
+    </div>
+</div>
+{% endblock %}

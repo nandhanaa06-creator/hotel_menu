@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+
+{% block title %}Menu - Crave{% endblock %}
+
+{% block content %}
+<style>
+    .menu-section {
+        padding: 120px 0 80px 0;
+        min-height: 100vh;
+    }
+
+    .page-title {
+        font-family: 'Dancing Script', cursive;
+        color: var(--primary-orange);
+        font-size: 3.5rem;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+
+    .page-subtitle {
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 1.2rem;
+        margin-bottom: 40px;
+    }
+
+    /* Category Filter */
+    .category-filter {
+        text-align: center;
+        margin-bottom: 50px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .category-btn {
+        background-color: var(--card-bg);
+        color: var(--text-light);
+        border: 2px solid var(--border-color);
+        padding: 10px 25px;
+        border-radius: 25px;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .category-btn:hover,
+    .category-btn.active {
+        background-color: var(--primary-orange);
+        border-color: var(--primary-orange);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Menu Item Cards */
+    .menu-item-card {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 15px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .menu-item-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 10px 30px rgba(231, 91, 30, 0.3);
+        border-color: var(--primary-orange);
+    }
+
+    .menu-item-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        background-color: #2a2a2a;
+    }
+
+    .menu-item-body {
+        padding: 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .food-type-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 15px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    .badge-veg {
+        background-color: rgba(40, 167, 69, 0.2);
+        color: #28a745;
+        border: 1px solid #28a745;
+    }
+
+    .badge-non-veg {
+        background-color: rgba(220, 53, 69, 0.2);
+        color: #dc3545;
+        border: 1px solid #dc3545;
+    }
+
+    .badge-category {
+        background-color: rgba(231, 91, 30, 0.2);
+        color: var(--primary-orange);
+        border: 1px solid var(--primary-orange);
+        margin-left: 5px;
+    }
+
+    .menu-item-name {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 10px;
+    }
+
+    .menu-item-description {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin-bottom: 15px;
+        flex-grow: 1;
+    }
+
+    .menu-item-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+    }
+
+    .menu-item-price {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-orange);
+    }
+
+    .add-to-cart-btn {
+        background-color: var(--primary-orange);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .add-to-cart-btn:hover {
+        background-color: #c04510;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(231, 91, 30, 0.5);
+    }
+</style>
+
+<section class="menu-section fade-in">
+    <div class="container">
+        <h1 class="page-title">Our Menu</h1>
+        <p class="page-subtitle">Explore our delicious offerings</p>
+
+        <div class="category-filter fade-in-delay-1">
+            <button class="category-btn active" onclick="filterItems('all')">All Items</button>
+            <button class="category-btn" onclick="filterItems('Veg')">Vegetarian</button>
+            <button class="category-btn" onclick="filterItems('Non-Veg')">Non-Vegetarian</button>
+            <button class="category-btn" onclick="filterItems('Desserts')">Desserts</button>
+            <button class="category-btn" onclick="filterItems('Drinks')">Drinks</button>
+        </div>
+
+        <div class="row g-4" id="menuGrid">
+            {% for item in all_items %}
+            <div class="col-lg-4 col-md-6 menu-item fade-in" 
+                 data-food-type="{{ item.food_type }}" 
+                 data-category="{{ item.category.name }}">
+                 
+                <div class="menu-item-card card-hover">
+                    {% if item.image %}
+                    <img src="{{ item.image }}" alt="{{ item.name }}" class="menu-item-image">
+                    {% else %}
+                    <img src="https://placehold.co/600x400/1f1f1f/e75b1e?text=Food" alt="{{ item.name }}" class="menu-item-image">
+                    {% endif %}
+
+                    <div class="menu-item-body">
+                        <div>
+                            {% if item.food_type == 'Veg' %}
+                                <span class="food-type-badge badge-veg"><i class="fas fa-leaf"></i> Veg</span>
+                            {% else %}
+                                <span class="food-type-badge badge-non-veg"><i class="fas fa-drumstick-bite"></i> Non-Veg</span>
+                            {% endif %}
+                            
+                            <span class="food-type-badge badge-category">{{ item.category.name }}</span>
+                        </div>
+
+                        <h3 class="menu-item-name">{{ item.name }}</h3>
+                        <p class="menu-item-description">{{ item.description }}</p>
+
+                        <div class="menu-item-footer">
+                            <div class="menu-item-price">₹{{ item.price }}</div>
+                            <a href="{% url 'add_to_cart' item.id %}" class="add-to-cart-btn">
+                                <i class="fas fa-plus"></i> Add
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5 text-muted">
+                <i class="fas fa-utensils fa-4x mb-3" style="color: var(--primary-orange);"></i>
+                <h3>No items available</h3>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<script>
+    function filterItems(filterValue) {
+        // 1. Update Active Button State
+        const buttons = document.querySelectorAll('.category-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        // 2. Filter Logic
+        const items = document.querySelectorAll('.menu-item');
+        
+        items.forEach(item => {
+            const itemType = item.dataset.foodType; // e.g., 'Veg' or 'Non-Veg'
+            const itemCategory = item.dataset.category; // e.g., 'Desserts' or 'Drinks'
+
+            if (filterValue === 'all') {
+                item.style.display = 'block';
+            } 
+            // Check if filter matches EITHER the food type OR the category
+            else if (itemType === filterValue || itemCategory === filterValue) {
+                item.style.display = 'block';
+            } 
+            else {
+                item.style.display = 'none';
+            }
+        });
+    }
+</script>
+{% endblock %}

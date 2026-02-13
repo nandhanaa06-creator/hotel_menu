@@ -1,0 +1,330 @@
+{% extends 'base.html' %}
+
+{% block title %}Manager Dashboard - Crave{% endblock %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<meta http-equiv="refresh" content="30">
+
+<style>
+    .dashboard-section {
+        padding: 120px 0 80px 0;
+        min-height: 100vh;
+    }
+
+    .page-title {
+        font-family: 'Dancing Script', cursive;
+        color: var(--primary-orange);
+        font-size: 3.5rem;
+        margin-bottom: 10px;
+    }
+
+    .dashboard-card {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 15px;
+        padding: 30px;
+        height: 100%;
+        margin-bottom: 30px;
+    }
+
+    .card-header-custom {
+        background: linear-gradient(135deg, var(--primary-orange) 0%, #c04510 100%);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    /* --- NOTIFICATION ORDER CARDS --- */
+    .order-card {
+        background-color: rgba(255, 255, 255, 0.05);
+        border-left: 5px solid var(--primary-orange);
+        padding: 15px;
+        margin-bottom: 15px;
+        border-radius: 5px;
+        transition: 0.3s;
+        animation: slideIn 0.5s ease-out;
+    }
+    
+    @keyframes slideIn {
+        from { transform: translateX(-20px); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+
+    .order-card:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #444;
+        padding-bottom: 5px;
+    }
+
+    .table-badge {
+        background: var(--primary-orange);
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+
+    .order-items-list {
+        font-size: 0.95rem;
+        color: #ddd;
+        margin-bottom: 10px;
+    }
+
+    /* Form Styles */
+    .form-control, .form-select {
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-color);
+        color: white;
+        padding: 12px 15px;
+        border-radius: 8px;
+    }
+    .form-control:focus {
+        background-color: rgba(255, 255, 255, 0.08);
+        border-color: var(--primary-orange);
+        color: white;
+        box-shadow: none;
+    }
+    .form-label { color: var(--text-muted); font-weight: 600; margin-bottom: 8px; }
+
+    /* Menu Table */
+    .menu-table { background-color: var(--card-bg); border-radius: 10px; overflow: hidden; }
+    .menu-table th { background-color: rgba(231, 91, 30, 0.1); color: var(--primary-orange); padding: 15px; border: none; }
+    .menu-table td { padding: 15px; border-bottom: 1px solid var(--border-color); color: white; vertical-align: middle; }
+    .menu-item-image { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; border: 1px solid #444; }
+</style>
+
+<section class="dashboard-section fade-in">
+    <div class="container">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="page-title">Manager Dashboard</h1>
+        <p class="text-muted">
+            <i class="fas fa-sync fa-spin me-1"></i> Auto-refreshing order feed
+        </p>
+    </div>
+    
+    <div>
+        <a href="{% url 'kitchen_view' %}" class="btn btn-dark btn-lg me-2 shadow-sm" target="_blank">
+            <i class="fas fa-fire text-warning me-2"></i> Kitchen Display
+        </a>
+
+        <span class="badge bg-warning text-dark px-3 py-3 rounded-pill">
+            <i class="fas fa-user-shield"></i> Admin
+        </span>
+    </div>
+</div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="dashboard-card bg-success text-white d-flex align-items-center justify-content-between">
+                    <div>
+                        <h5 class="opacity-75">Total Revenue</h5>
+                        <h2 class="fw-bold">₹{{ total_revenue }}</h2>
+                    </div>
+                    <i class="fas fa-rupee-sign fa-3x opacity-50"></i>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="dashboard-card bg-primary text-white d-flex align-items-center justify-content-between">
+                    <div>
+                        <h5 class="opacity-75">Orders Served</h5>
+                        <h2 class="fw-bold">{{ total_completed }}</h2>
+                    </div>
+                    <i class="fas fa-check-double fa-3x opacity-50"></i>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="dashboard-card p-3" style="min-height: 160px; display: flex; align-items: center;">
+                    <div style="width: 100px; height: 100px; margin-right: 20px;">
+                        <canvas id="orderChart"></canvas>
+                    </div>
+                    <div>
+                        <h6 class="text-muted">Order Status</h6>
+                        <small class="text-warning"><i class="fas fa-circle"></i> Pending: {{ total_pending }}</small><br>
+                        <small class="text-success"><i class="fas fa-circle"></i> Done: {{ total_completed }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-7 mb-4">
+                <div class="dashboard-card">
+                    <div class="card-header-custom">
+                        <span><i class="fas fa-bell me-2"></i> Incoming Orders</span>
+                        <span class="badge bg-white text-danger">{{ pending_orders.count }} New</span>
+                    </div>
+
+                    {% if pending_orders %}
+                        <div style="max-height: 600px; overflow-y: auto; padding-right: 5px;">
+                            {% for order in pending_orders %}
+                            <div class="order-card">
+                                <div class="order-header">
+                                    <span class="text-warning fw-bold">#{{ order.id }} - {{ order.customer_name }}</span>
+                                    <span class="table-badge">Table {{ order.table_number }}</span>
+                                </div>
+                                
+                                <div class="order-items-list">
+                                    {% for item in order.items.all %}
+                                        <div>• {{ item.name }} <span class="text-muted small">(${{ item.price }})</span></div>
+                                    {% endfor %}
+                                </div>
+                                
+                                <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top border-secondary">
+                                    <span class="fw-bold text-white">Total: ${{ order.total_price }}</span>
+                                    
+                                    <a href="{% url 'complete_order' order.id %}" class="btn btn-sm btn-outline-success">
+                                        <i class="fas fa-check"></i> Mark Done
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-check-circle fa-3x text-success mb-3" style="opacity: 0.5;"></i>
+                            <h4 class="text-muted">All caught up!</h4>
+                            <p class="text-muted small">No pending orders at the moment.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-5 mb-4">
+                <div class="dashboard-card">
+                    <div class="card-header-custom">
+                        <span><i class="fas fa-utensils me-2"></i> Add Menu Item</span>
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <input type="hidden" name="add_dish" value="true">
+
+                        {% for field in menu_form %}
+                        <div class="mb-3">
+                            <label class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                        </div>
+                        {% endfor %}
+
+                        <button type="submit" class="btn btn-custom w-100 py-3 mt-2">
+                            <i class="fas fa-plus-circle me-2"></i> Add to Menu
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <div class="dashboard-card">
+                <h3 class="mb-4 text-white font-weight-bold">
+                    <i class="fas fa-book-open me-2 text-warning"></i> Current Menu
+                </h3>
+                <div class="table-responsive">
+                    <table class="table menu-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Type</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>
+                                    {% if item.image %}
+                                    <img src="{{ item.image }}" class="menu-item-image">
+                                    {% else %}
+                                    <div class="menu-item-image bg-dark d-flex align-items-center justify-content-center">
+                                        <i class="fas fa-image text-muted"></i>
+                                    </div>
+                                    {% endif %}
+                                </td>
+                                <td class="fw-bold">{{ item.name }}</td>
+                                <td>{{ item.category.name }}</td>
+                                <td class="text-warning fw-bold">${{ item.price }}</td>
+                                <td>
+                                    {% if item.food_type == 'Veg' %}
+                                        <span class="badge bg-success">Veg</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Non-Veg</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'delete_item' item.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete {{ item.name }}?');">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<script>
+    const ctx = document.getElementById('orderChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Pending', 'Done'],
+            datasets: [{
+                data: [{{ total_pending }}, {{ total_completed }}],
+                backgroundColor: ['#ffc107', '#28a745'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            cutout: '70%',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } }
+        }
+    });
+</script>
+
+<div class="container mt-5 mb-5">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white fw-bold">
+                <i class="fas fa-exclamation-triangle me-2"></i> Admin Zone
+            </div>
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="card-title text-danger">Reset System Data</h5>
+                    <p class="card-text small text-muted">This will delete all Order History, Revenue Data, and Kitchen Tickets.</p>
+                </div>
+                <a href="{% url 'reset_system' %}" 
+                   class="btn btn-outline-danger" 
+                   onclick="return confirm('ARE YOU SURE? This will wipe all order history!');">
+                   <i class="fas fa-trash-alt me-2"></i> Reset Everything
+                </a>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
