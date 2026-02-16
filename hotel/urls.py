@@ -35,4 +35,9 @@ urlpatterns = [
     path('qr/<int:table_num>/', views.qr_scan, name='qr_scan'),
     path('kitchen/', views.kitchen_view, name='kitchen_view'),  
     path('reset-system/', views.reset_system, name='reset_system'),
-]
+    path('download-report/<str:report_type>/', views.download_specific_report, name='download_specific_report'),
+    path('book-table/', views.book_table, name='book_table'),
+    path('booking-confirmed/<int:reservation_id>/', views.booking_success, name='booking_success'),
+    path('accept-reservation/<int:reservation_id>/', views.accept_reservation, name='accept_reservation'),
+
+ ]

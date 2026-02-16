@@ -65,6 +65,7 @@
         height: 100%;
         display: flex;
         flex-direction: column;
+        position: relative; /* Needed for absolute positioning of badge */
     }
 
     .menu-item-card:hover {
@@ -162,6 +163,29 @@
         transform: translateY(-2px);
         box-shadow: 0 4px 15px rgba(231, 91, 30, 0.5);
     }
+
+    /* 🔥 BESTSELLER BADGE CSS */
+    .bestseller-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: linear-gradient(45deg, #ff357a, #fff172);
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 800;
+        padding: 6px 14px;
+        border-radius: 20px;
+        box-shadow: 0 4px 15px rgba(255, 53, 122, 0.4);
+        z-index: 10;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        animation: bounce 2s infinite ease-in-out;
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+    }
 </style>
 
 <section class="menu-section fade-in">
@@ -170,11 +194,11 @@
         <p class="page-subtitle">Explore our delicious offerings</p>
 
         <div class="category-filter fade-in-delay-1">
-            <button class="category-btn active" onclick="filterItems('all')">All Items</button>
-            <button class="category-btn" onclick="filterItems('Veg')">Vegetarian</button>
-            <button class="category-btn" onclick="filterItems('Non-Veg')">Non-Vegetarian</button>
-            <button class="category-btn" onclick="filterItems('Desserts')">Desserts</button>
-            <button class="category-btn" onclick="filterItems('Drinks')">Drinks</button>
+            <button class="category-btn active" onclick="filterItems('all', this)">All Items</button>
+            <button class="category-btn" onclick="filterItems('Veg', this)">Vegetarian</button>
+            <button class="category-btn" onclick="filterItems('Non-Veg', this)">Non-Vegetarian</button>
+            <button class="category-btn" onclick="filterItems('Desserts', this)">Desserts</button>
+            <button class="category-btn" onclick="filterItems('Drinks', this)">Drinks</button>
         </div>
 
         <div class="row g-4" id="menuGrid">
@@ -184,6 +208,13 @@
                  data-category="{{ item.category.name }}">
                  
                 <div class="menu-item-card card-hover">
+                    
+                    {% if item.id in bestseller_ids %}
+                    <div class="bestseller-badge">
+                        <i class="fas fa-fire me-1"></i> Bestseller
+                    </div>
+                    {% endif %}
+
                     {% if item.image %}
                     <img src="{{ item.image }}" alt="{{ item.name }}" class="menu-item-image">
                     {% else %}
@@ -224,18 +255,21 @@
 </section>
 
 <script>
-    function filterItems(filterValue) {
+    function filterItems(filterValue, clickedBtn) {
         // 1. Update Active Button State
-        const buttons = document.querySelectorAll('.category-btn');
-        buttons.forEach(btn => btn.classList.remove('active'));
-        event.target.classList.add('active');
+        if(clickedBtn) {
+            const buttons = document.querySelectorAll('.category-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            clickedBtn.classList.add('active');
+        }
 
         // 2. Filter Logic
         const items = document.querySelectorAll('.menu-item');
         
         items.forEach(item => {
-            const itemType = item.dataset.foodType; // e.g., 'Veg' or 'Non-Veg'
-            const itemCategory = item.dataset.category; // e.g., 'Desserts' or 'Drinks'
+            // Get data attributes safely
+            const itemType = item.getAttribute('data-food-type');
+            const itemCategory = item.getAttribute('data-category');
 
             if (filterValue === 'all') {
                 item.style.display = 'block';

@@ -1,5 +1,4 @@
 {% extends 'base.html' %}
-
 {% block title %}Your Cart - Crave{% endblock %}
 
 {% block content %}
@@ -24,8 +23,6 @@
         padding: 30px;
         margin-bottom: 30px;
     }
-
-    /* REMOVED: table-info-card style since we don't show auto-selected table anymore */
 
     .cart-item {
         display: flex;
@@ -94,6 +91,7 @@
         color: var(--primary-orange);
     }
 
+    /* Form Styles */
     .form-control {
         background-color: rgba(255, 255, 255, 0.05);
         border: 1px solid var(--border-color);
@@ -119,6 +117,18 @@
         margin-bottom: 8px;
     }
 
+    /* Radio Button Styles */
+    .btn-check:checked + .btn-outline-warning {
+        background-color: #ffc107;
+        color: #000;
+        border-color: #ffc107;
+    }
+    .btn-check:checked + .btn-outline-success {
+        background-color: #28a745;
+        color: #fff;
+        border-color: #28a745;
+    }
+
     .empty-cart {
         text-align: center;
         padding: 80px 20px;
@@ -141,19 +151,9 @@
     }
 
     @media (max-width: 768px) {
-        .page-title {
-            font-size: 2.5rem;
-        }
-
-        .cart-item {
-            flex-direction: column;
-            text-align: center;
-        }
-
-        .cart-item-image {
-            margin-right: 0;
-            margin-bottom: 15px;
-        }
+        .page-title { font-size: 2.5rem; }
+        .cart-item { flex-direction: column; text-align: center; }
+        .cart-item-image { margin-right: 0; margin-bottom: 15px; }
     }
 </style>
 
@@ -164,16 +164,15 @@
         {% if cart_items %}
         <div class="row">
             <div class="col-lg-8">
-                
                 <div class="cart-card fade-in-delay-1">
                     <h4 class="mb-4" style="color: white; font-weight: 700;">Order Items</h4>
+                    
                     {% for item in cart_items %}
                     <div class="cart-item">
                         {% if item.image %}
                         <img src="{{ item.image }}" alt="{{ item.name }}" class="cart-item-image">
                         {% else %}
-                        <img src="https://placehold.co/80x80/1f1f1f/e75b1e?text=Food" alt="{{ item.name }}"
-                            class="cart-item-image">
+                        <img src="https://placehold.co/80x80/1f1f1f/e75b1e?text=Food" alt="{{ item.name }}" class="cart-item-image">
                         {% endif %}
 
                         <div class="cart-item-details">
@@ -187,21 +186,25 @@
 
                     <div class="total-section">
                         <div class="d-flex justify-content-between align-items-center">
-                            <span class="total-label">Total Amount:</span>
-                            <span class="total-amount">₹{{ total_price }}</span>
+                            <div>
+                                <span class="total-label">Total Amount:</span>
+                                <span id="extra-charge-badge" class="badge bg-warning text-dark ms-2" style="display:none; font-size: 0.8rem;">
+                                    +₹10 Packing Fee
+                                </span>
+                            </div>
+                            <span class="total-amount" id="display-total">₹{{ total_price }}</span>
                         </div>
                     </div>
                 </div>
 
-                <a href="{% url 'menu' %}" class="btn btn-outline-light">
+                <a href="{% url 'menu' %}" class="btn btn-outline-light mb-4">
                     <i class="fas fa-arrow-left me-2"></i> Add More Items
                 </a>
             </div>
 
             <div class="col-lg-4">
                 <div class="cart-card fade-in-delay-2">
-                    <h4 class="mb-4"
-                        style="color: var(--primary-orange); font-family: 'Dancing Script'; font-size: 2rem;">
+                    <h4 class="mb-4" style="color: var(--primary-orange); font-family: 'Dancing Script'; font-size: 2rem;">
                         Confirm Order
                     </h4>
 
@@ -214,21 +217,36 @@
                         </div>
 
                         <div class="mb-4">
+                            <label class="form-label">Dining Option</label>
+                            <div class="d-flex gap-2">
+                                <input type="radio" class="btn-check" name="order_type" id="option1" value="Dine-In" checked onchange="toggleTableInput()">
+                                <label class="btn btn-outline-warning w-50" for="option1">
+                                    <i class="fas fa-utensils me-2"></i> Dine-In
+                                </label>
+                    
+                                <input type="radio" class="btn-check" name="order_type" id="option2" value="Takeaway" onchange="toggleTableInput()">
+                                <label class="btn btn-outline-success w-50" for="option2">
+                                    <i class="fas fa-box-open me-2"></i> Takeaway
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4" id="table-input-div">
                             <label class="form-label">Table Number</label>
-                            <input type="number" name="table" class="form-control" 
-                                   placeholder="E.g., 5" required>
+                            <input type="number" name="table" id="table_num" class="form-control" placeholder="E.g., 5" required>
                             <small class="text-muted mt-2 d-block">
                                 <i class="fas fa-info-circle me-1"></i> Check the number on your table sticker
                             </small>
                         </div>
 
                         <button type="submit" class="btn btn-custom w-100 py-3 shadow-lg">
-                            <i class="fas fa-check-circle me-2"></i> Place Order
+                            <i class="fas fa-check-circle me-2"></i> Proceed to Pay
                         </button>
                     </form>
                 </div>
             </div>
         </div>
+
         {% else %}
         <div class="empty-cart fade-in">
             <i class="fas fa-shopping-cart"></i>
@@ -241,4 +259,49 @@
         {% endif %}
     </div>
 </section>
+
+<script>
+    // Get the base price from Django context
+    const basePrice = parseFloat("{{ total_price }}"); 
+
+    function toggleTableInput() {
+        const isTakeaway = document.getElementById('option2').checked;
+        const tableDiv = document.getElementById('table-input-div');
+        const tableInput = document.getElementById('table_num');
+        
+        // Elements for price updates
+        const totalDisplay = document.getElementById('display-total');
+        const badgeSpan = document.getElementById('extra-charge-badge');
+
+        if (isTakeaway) {
+            // 1. Hide Table Input
+            tableDiv.style.display = 'none';
+            tableInput.required = false;
+            tableInput.value = '';
+
+            // 2. Add Flat ₹10 to displayed price
+            // Note: This is visual only. The backend adds the real charge.
+            const newPrice = basePrice + 10;
+            totalDisplay.innerText = "₹" + newPrice.toFixed(2);
+
+            // 3. Show "Packing Fee" badge
+            if(badgeSpan) badgeSpan.style.display = 'inline-block';
+
+        } else {
+            // 1. Show Table Input
+            tableDiv.style.display = 'block';
+            tableInput.required = true;
+
+            // 2. Revert to Base Price
+            totalDisplay.innerText = "₹" + basePrice.toFixed(2);
+
+            // 3. Hide badge
+            if(badgeSpan) badgeSpan.style.display = 'none';
+        }
+    }
+    
+    // Run on page load to ensure correct state
+    window.onload = toggleTableInput;
+</script>
+
 {% endblock %}

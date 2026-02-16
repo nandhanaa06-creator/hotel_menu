@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        /* PDF PAGE SETUP */
+        @page {
+            size: a4 portrait;
+            margin: 1.5cm;
+            @frame footer_frame {           
+                -pdf-frame-content: footerContent;
+                bottom: 1cm;
+                margin-left: 1.5cm;
+                margin-right: 1.5cm;
+                height: 1cm;
+            }
+        }
+ 
+        /* GLOBAL FONTS */
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 11px;
+            color: #333333;
+            line-height: 1.4;
+        }
+
+        /* HEADER SECTION */
+        .header-bg {
+            background-color: #333;
+            color: #ffffff;
+            padding: 15px;
+            margin-bottom: 30px;
+        }
+        .header-table { width: 100%; border: none; }
+        .logo { font-size: 24px; font-weight: bold; color: #e75b1e; /* Crave Orange */ }
+        .logo span { color: #fff; }
+        .report-title { font-size: 16px; text-align: right; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+        .meta-info { text-align: right; font-size: 10px; color: #ccc; margin-top: 5px; }
+
+        /* EXECUTIVE SUMMARY BOX */
+        .summary-box {
+            background-color: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 5px solid #e75b1e; /* Orange Accent */
+        }
+        .summary-table { width: 100%; }
+        .kpi-label { font-size: 10px; text-transform: uppercase; color: #777; letter-spacing: 0.5px; }
+        .kpi-value { font-size: 22px; font-weight: bold; color: #333; margin-top: 5px; }
+        
+        /* DATA TABLE */
+        .section-title { font-size: 14px; font-weight: bold; margin-bottom: 10px; border-bottom: 2px solid #e75b1e; display: inline-block; padding-bottom: 3px; }
+        
+        table.data-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        
+        .data-table th {
+            background-color: #e75b1e;
+            color: #ffffff;
+            font-weight: bold;
+            text-align: left;
+            padding: 10px 8px;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+        
+        .data-table td {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            color: #444;
+            vertical-align: top;
+        }
+
+        /* ZEBRA STRIPING */
+        .row-even { background-color: #fcfcfc; }
+        .row-odd { background-color: #ffffff; }
+
+        /* UTILITIES */
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .badge { 
+            background-color: #28a745; color: white; padding: 2px 6px; 
+            border-radius: 4px; font-size: 9px; 
+        }
+
+        /* FOOTER CONTENT (Hidden in Body, shows in Frame) */
+        #footerContent {
+            text-align: center;
+            font-size: 8px;
+            color: #999;
+            border-top: 1px solid #ddd;
+            padding-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-bg">
+        <table class="header-table">
+            <tr>
+                <td>
+                    <div class="logo">Crave<span>.</span></div>
+                </td>
+                <td>
+                    <div class="report-title">{{ report_title }}</div>
+                    <div class="meta-info">Generated on: {{ generated_date|date:"F j, Y" }}</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="summary-box">
+        <table class="summary-table">
+            <tr>
+                <td width="50%">
+                    <div class="kpi-label">Total Revenue Generated</div>
+                    <div class="kpi-value">Rs. {{ revenue_amount|floatformat:2 }}</div>
+                </td>
+                <td width="50%" style="border-left: 1px solid #ddd; padding-left: 20px;">
+                    <div class="kpi-label">Total Orders Processed</div>
+                    <div class="kpi-value">{{ order_count }}</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section-title">Transaction Details</div>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th width="12%">Order ID</th>
+                <th width="20%">Date & Time</th>
+                <th width="10%">Table</th>
+                <th width="43%">Items Ordered</th>
+                <th width="15%" class="text-right">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr class="{% cycle 'row-odd' 'row-even' %}">
+                <td><strong>#{{ order.id }}</strong></td>
+                <td>{{ order.created_at|date:"M d, H:i" }}</td>
+                <td class="text-center">{{ order.table_number }}</td>
+                <td>
+                    {% for item in order.items.all %}
+                        <span style="color: #555;">{{ item.name }}</span>{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                </td>
+                <td class="text-right"><strong>Rs. {{ order.total_price|floatformat:2 }}</strong></td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center" style="padding: 30px; color: #777; font-style: italic;">
+                    No transactions found for this period.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if orders %}
+    <table style="width: 100%; margin-top: 10px;">
+        <tr>
+            <td width="85%" class="text-right" style="padding-right: 10px; font-weight: bold; font-size: 12px;">TOTAL:</td>
+            <td width="15%" class="text-right" style="background-color: #eee; padding: 8px; font-weight: bold; border: 1px solid #ddd;">
+                Rs. {{ revenue_amount|floatformat:2 }}
+            </td>
+        </tr>
+    </table>
+    {% endif %}
+
+    <div id="footerContent">
+        Crave Restaurant Management System • Confidential Financial Report • Page <pdf:pagenumber>
+    </div>
+
+</body>
+</html>

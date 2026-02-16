@@ -23,3 +23,26 @@ class TableForm(forms.ModelForm):
             'table_number': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Enter Table No.'}),
             'capacity': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Seats (e.g., 4)'}),
         }
+
+from django import forms
+from .models import Reservation
+
+class ReservationForm(forms.ModelForm):
+    class Meta:
+        model = Reservation
+        # Added 'seating_type' to the fields list
+        fields = ['name', 'email', 'phone', 'date', 'time', 'guests', 'seating_type', 'message']
+        
+        widgets = {
+            'date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'time': forms.TimeInput(attrs={'type': 'time', 'class': 'form-control'}),
+            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Your Name'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Email Address'}),
+            'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Phone Number'}),
+            'guests': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Number of Guests'}),
+            
+            # NEW: Styling for the Seating Dropdown
+            'seating_type': forms.Select(attrs={'class': 'form-select'}),
+            
+            'message': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Special Requests (Optional)'}),
+        }

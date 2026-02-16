@@ -106,38 +106,70 @@
     .menu-table th { background-color: rgba(231, 91, 30, 0.1); color: var(--primary-orange); padding: 15px; border: none; }
     .menu-table td { padding: 15px; border-bottom: 1px solid var(--border-color); color: white; vertical-align: middle; }
     .menu-item-image { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; border: 1px solid #444; }
+
+    /* Reservation Table Specifics */
+    .table-dark { background-color: #1f1f1f; color: #e0e0e0; }
+    .table-dark th { background-color: #2a2a2a; color: var(--primary-orange); border-color: #444; }
+    .table-dark td { border-color: #333; vertical-align: middle; }
 </style>
 
 <section class="dashboard-section fade-in">
     <div class="container">
         
         <div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h1 class="page-title">Manager Dashboard</h1>
-        <p class="text-muted">
-            <i class="fas fa-sync fa-spin me-1"></i> Auto-refreshing order feed
-        </p>
-    </div>
-    
-    <div>
-        <a href="{% url 'kitchen_view' %}" class="btn btn-dark btn-lg me-2 shadow-sm" target="_blank">
-            <i class="fas fa-fire text-warning me-2"></i> Kitchen Display
-        </a>
+            <div>
+                <h1 class="page-title">Manager Dashboard</h1>
+                <p class="text-muted">
+                    <i class="fas fa-sync fa-spin me-1"></i> Auto-refreshing order feed
+                </p>
+            </div>
+            
+            <div>
+                <a href="{% url 'kitchen_view' %}" class="btn btn-dark btn-lg me-2 shadow-sm" target="_blank">
+                    <i class="fas fa-fire text-warning me-2"></i> Kitchen Display
+                </a>
 
-        <span class="badge bg-warning text-dark px-3 py-3 rounded-pill">
-            <i class="fas fa-user-shield"></i> Admin
-        </span>
-    </div>
-</div>
+                <span class="badge bg-warning text-dark px-3 py-3 rounded-pill">
+                    <i class="fas fa-user-shield"></i> Admin
+                </span>
+            </div>
+        </div>
 
         <div class="row g-4 mb-5">
             <div class="col-md-4">
-                <div class="dashboard-card bg-success text-white d-flex align-items-center justify-content-between">
-                    <div>
-                        <h5 class="opacity-75">Total Revenue</h5>
-                        <h2 class="fw-bold">₹{{ total_revenue }}</h2>
+                <div class="dashboard-card bg-success text-white">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <h5 class="opacity-75">Total Revenue</h5>
+                            <h2 class="fw-bold">₹{{ total_revenue }}</h2>
+                        </div>
+                        <i class="fas fa-rupee-sign fa-3x opacity-50"></i>
                     </div>
-                    <i class="fas fa-rupee-sign fa-3x opacity-50"></i>
+                    
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-light text-success w-100 fw-bold dropdown-toggle" type="button" id="reportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-download me-1"></i> Download Reports
+                        </button>
+                        <ul class="dropdown-menu w-100" aria-labelledby="reportDropdown">
+                            <li>
+                                <a class="dropdown-item" href="{% url 'download_specific_report' 'today' %}">
+                                    <i class="fas fa-calendar-day me-2 text-warning"></i> Today's Report
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'download_specific_report' 'month' %}">
+                                    <i class="fas fa-calendar-alt me-2 text-primary"></i> Monthly Report
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'download_specific_report' 'total' %}">
+                                    <i class="fas fa-globe me-2 text-success"></i> Lifetime Total
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
                 </div>
             </div>
 
@@ -164,6 +196,7 @@
                 </div>
             </div>
         </div>
+
         <div class="row">
             <div class="col-lg-7 mb-4">
                 <div class="dashboard-card">
@@ -232,6 +265,92 @@
             </div>
         </div>
 
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="dashboard-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="text-white font-weight-bold">
+                            <i class="fas fa-calendar-check me-2 text-info"></i> Table Reservations
+                        </h3>
+                        <span class="badge bg-info text-dark">{{ reservations.count }} Upcoming</span>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover mb-0 align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Guest Name</th>
+                                    <th>Contact Info</th>
+                                    <th>Date & Time</th>
+                                    <th>Guests</th>
+                                    <th>Seating Preference</th>
+                                    <th>Message</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for res in reservations %}
+                                <tr>
+                                    <td class="fw-bold text-white">{{ res.name }}</td>
+                                    <td>
+                                        <div class="d-flex flex-column">
+                                            <a href="tel:{{ res.phone }}" class="text-decoration-none text-info">
+                                                <i class="fas fa-phone-alt me-1"></i> {{ res.phone }}
+                                            </a>
+                                            <small class="text-muted">{{ res.email }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="d-block fw-bold">{{ res.date }}</span>
+                                        <span class="badge bg-secondary">{{ res.time }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark fs-6">{{ res.guests }}</span>
+                                    </td>
+                                    <td>
+                                        {% if res.seating_type == 'Window' %}
+                                            <span class="text-info"><i class="fas fa-wind me-1"></i> Window View</span>
+                                        {% elif res.seating_type == 'Private' %}
+                                            <span class="text-warning"><i class="fas fa-user-secret me-1"></i> Private</span>
+                                        {% elif res.seating_type == 'Outdoor' %}
+                                            <span class="text-success"><i class="fas fa-tree me-1"></i> Outdoor</span>
+                                        {% else %}
+                                            <span class="text-muted">Any</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if res.message %}
+                                            <small class="text-muted">"{{ res.message|truncatechars:30 }}"</small>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                  <td>
+    {% if res.status == 'Pending' %}
+        <a href="{% url 'accept_reservation' res.id %}" class="btn btn-sm btn-outline-success">
+            <i class="fas fa-check"></i> Accept
+        </a>
+    {% else %}
+        <span class="badge bg-success text-white">
+            <i class="fas fa-check-circle"></i> Confirmed
+        </span>
+    {% endif %}
+</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-5">
+                                        <i class="fas fa-calendar-times fa-3x mb-3 opacity-25"></i>
+                                        <p>No reservations found yet.</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="mt-4">
             <div class="dashboard-card">
                 <h3 class="mb-4 text-white font-weight-bold">
@@ -294,7 +413,8 @@
         data: {
             labels: ['Pending', 'Done'],
             datasets: [{
-                data: [{{ total_pending }}, {{ total_completed }}],
+                // Added |default:0 to prevent chart crash on empty data
+                data: [{{ total_pending|default:0 }}, {{ total_completed|default:0 }}],
                 backgroundColor: ['#ffc107', '#28a745'],
                 borderWidth: 0
             }]

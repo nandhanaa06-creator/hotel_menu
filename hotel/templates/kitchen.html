@@ -35,6 +35,7 @@
         padding: 15px;
         display: flex;
         justify-content: space-between;
+        align-items: center; /* Aligns text and badges */
         font-weight: bold;
     }
     
@@ -89,9 +90,19 @@
         {% for order in pending_orders %}
         <div class="col-lg-3 col-md-4 col-sm-6">
             <div class="ticket-card" id="ticket-{{ order.id }}">
+                
                 <div class="ticket-header">
-                    <span>#{{ order.id }}</span>
-                    <span>Table {{ order.table_number }}</span>
+                    <span class="text-warning">#{{ order.id }}</span>
+                    
+                    {% if order.order_type == 'Takeaway' %}
+                        <span class="badge bg-primary">
+                            <i class="fas fa-box-open me-1"></i> PARCEL
+                        </span>
+                    {% else %}
+                        <span class="badge bg-secondary">
+                            <i class="fas fa-chair me-1"></i> TABLE {{ order.table_number }}
+                        </span>
+                    {% endif %}
                 </div>
                 
                 <div class="ticket-body">
